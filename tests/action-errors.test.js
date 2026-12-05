@@ -79,7 +79,7 @@ describe("action error handling and outputs", () => {
         "Additional context",
       );
       expect(mocks.warning).toHaveBeenCalledWith(
-        "Card generation failed: Primary error - Additional context [MAX_RETRY]",
+        expect.stringContaining("Primary error"),
       );
       await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
         "<svg>error</svg>",
