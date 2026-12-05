@@ -90,24 +90,25 @@ describe("action error handling and outputs", () => {
   test(
     "uses empty output values when error details are missing",
     async () => {
-    mocks.result = {
-      status: "error - temporary",
-      content: "<svg>error</svg>",
-    };
-    mocks.inputs.path = path.join(outputDir, "missing-details.svg");
+      mocks.result = {
+        status: "error - temporary",
+        content: "<svg>error</svg>",
+      };
+      mocks.inputs.path = path.join(outputDir, "missing-details.svg");
 
-    await run();
+      await run();
 
-    expect(mocks.setOutput).toHaveBeenCalledWith("error_type", "");
-    expect(mocks.setOutput).toHaveBeenCalledWith("error_message", "");
-    expect(mocks.setOutput).toHaveBeenCalledWith(
-      "error_secondary_message",
-      "",
-    );
-    await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
-      "<svg>error</svg>",
-    );
-  });
+      expect(mocks.setOutput).toHaveBeenCalledWith("error_type", "");
+      expect(mocks.setOutput).toHaveBeenCalledWith("error_message", "");
+      expect(mocks.setOutput).toHaveBeenCalledWith(
+        "error_secondary_message",
+        "",
+      );
+      await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
+        "<svg>error</svg>",
+      );
+    },
+  );
 
   test(
     "preserves compatibility with core responses that omit status",
