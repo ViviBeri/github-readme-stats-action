@@ -56,12 +56,6 @@ jobs:
       - name: Install Dependencies
         uses: ./.github/actions/install-dependencies
 
-      - name: Print Prettier output for diagnosis
-        if: always()
-        run: |
-          pnpm exec prettier tests/action-errors.test.js > /tmp/action-errors.test.js
-          diff -u tests/action-errors.test.js /tmp/action-errors.test.js || true
-
       - name: Format
         run: pnpm run format:check
 
