@@ -87,7 +87,9 @@ describe("action error handling and outputs", () => {
     },
   );
 
-  test("uses empty output values when error details are missing", async () => {
+  test(
+    "uses empty output values when error details are missing",
+    async () => {
     mocks.result = {
       status: "error - temporary",
       content: "<svg>error</svg>",
