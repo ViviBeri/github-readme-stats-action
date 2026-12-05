@@ -53,95 +53,82 @@ afterEach(async () => {
 });
 
 describe("action error handling and outputs", () => {
-  test(
-    "propagates all error fields and writes the error card by default",
-    async () => {
-      mocks.result = {
-        status: "error - permanent",
-        content: "<svg>error</svg>",
-        error: {
-          type: "MAX_RETRY",
-          message: "Primary error",
-          secondaryMessage: "Additional context",
-        },
-      };
-      mocks.inputs.path = path.join(outputDir, "error.svg");
+  test("propagates all error fields and writes the error card by default", async () => {
+    mocks.result = {
+      status: "error - permanent",
+      content: "<svg>error</svg>",
+      error: {
+        type: "MAX_RETRY",
+        message: "Primary error",
+        secondaryMessage: "Additional context",
+      },
+    };
+    mocks.inputs.path = path.join(outputDir, "error.svg");
 
-      await run();
+    await run();
 
-      expect(mocks.setOutput).toHaveBeenCalledWith("error_type", "MAX_RETRY");
-      expect(mocks.setOutput).toHaveBeenCalledWith(
-        "error_message",
-        "Primary error",
-      );
-      expect(mocks.setOutput).toHaveBeenCalledWith(
-        "error_secondary_message",
-        "Additional context",
-      );
-      expect(mocks.warning).toHaveBeenCalledWith(
-        expect.stringContaining("Primary error"),
-      );
-      await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
-        "<svg>error</svg>",
-      );
-    },
-  );
+    expect(mocks.setOutput).toHaveBeenCalledWith("error_type", "MAX_RETRY");
+    expect(mocks.setOutput).toHaveBeenCalledWith(
+      "error_message",
+      "Primary error",
+    );
+    expect(mocks.setOutput).toHaveBeenCalledWith(
+      "error_secondary_message",
+      "Additional context",
+    );
+    expect(mocks.warning).toHaveBeenCalledWith(
+      expect.stringContaining("Primary error"),
+    );
+    await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
+      "<svg>error</svg>",
+    );
+  });
 
   test("uses empty output values when error details are missing", async () => {
-      mocks.result = {
-        status: "error - temporary",
-        content: "<svg>error</svg>",
-      };
-      mocks.inputs.path = path.join(outputDir, "missing-details.svg");
+    mocks.result = {
+      status: "error - temporary",
+      content: "<svg>error</svg>",
+    };
+    mocks.inputs.path = path.join(outputDir, "missing-details.svg");
 
-      await run();
+    await run();
 
-      expect(mocks.setOutput).toHaveBeenCalledWith("error_type", "");
-      expect(mocks.setOutput).toHaveBeenCalledWith("error_message", "");
-      expect(mocks.setOutput).toHaveBeenCalledWith(
-        "error_secondary_message",
-        "",
-      );
-      await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
-        "<svg>error</svg>",
-      );
-    },
-  );
+    expect(mocks.setOutput).toHaveBeenCalledWith("error_type", "");
+    expect(mocks.setOutput).toHaveBeenCalledWith("error_message", "");
+    expect(mocks.setOutput).toHaveBeenCalledWith("error_secondary_message", "");
+    await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
+      "<svg>error</svg>",
+    );
+  });
 
-  test(
-    "preserves compatibility with core responses that omit status",
-    async () => {
-      mocks.result = { content: "<svg>legacy</svg>" };
-      mocks.inputs.path = path.join(outputDir, "legacy.svg");
+  test("preserves compatibility with core responses that omit status", async () => {
+    mocks.result = { content: "<svg>legacy</svg>" };
+    mocks.inputs.path = path.join(outputDir, "legacy.svg");
 
-      await run();
+    await run();
 
-      expect(mocks.setOutput).not.toHaveBeenCalledWith(
-        "error_type",
-        expect.anything(),
-      );
-      expect(mocks.warning).not.toHaveBeenCalled();
-      await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
-        "<svg>legacy</svg>",
-      );
-    },
-  );
+    expect(mocks.setOutput).not.toHaveBeenCalledWith(
+      "error_type",
+      expect.anything(),
+    );
+    expect(mocks.warning).not.toHaveBeenCalled();
+    await expect(readFile(mocks.inputs.path, "utf8")).resolves.toBe(
+      "<svg>legacy</svg>",
+    );
+  });
 
-  test(
-    "throws and does not write the card when fail_on_error is enabled",
-    async () => {
-      mocks.result = {
-        status: "error - permanent",
-        content: "<svg>error</svg>",
-        error: { type: "MAX_RETRY", message: "Request failed" },
-      };
-      mocks.inputs.fail_on_error = "true";
-      mocks.inputs.path = path.join(outputDir, "must-not-exist.svg");
+  test("throws and does not write the card when fail_on_error is enabled", async () => {
+    mocks.result = {
+      status: "error - permanent",
+      content: "<svg>error</svg>",
+      error: { type: "MAX_RETRY", message: "Request failed" },
+    };
+    mocks.inputs.fail_on_error = "true";
+    mocks.inputs.path = path.join(outputDir, "must-not-exist.svg");
 
-      await expect(run()).rejects.toThrow(
-        "Card generation failed: Request failed [MAX_RETRY]",
-      );
-      await expect(readFile(mocks.inputs.path, "utf8")).rejects.toThrow();
-    },
-  );
+    await expect(run()).rejects.toThrow(
+      "Card generation failed: Request failed [MAX_RETRY]",
+    );
+    await expect(readFile(mocks.inputs.path, "utf8")).rejects.toThrow();
+  });
 });
